@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Offline — Essential Syntax Reference</title>
+  <style>
+    :root {
+      --bg: #000;
+      --panel-bg: #111;
+      --text: #fff;
+      --subtext: #aaa;
+      --input-bg: #000;
+      --input-border: #333;
+      --chip-bg: #1a1a1a;
+      --btn-bg: #fff;
+      --btn-text: #000;
+    }
+
+    body.light-mode {
+      --bg: #f7f9fc;
+      --panel-bg: #fff;
+      --text: #111;
+      --subtext: #555;
+      --input-bg: #fff;
+      --input-border: #ccc;
+      --chip-bg: #f1f1f1;
+      --btn-bg: #000;
+      --btn-text: #fff;
+    }
+
+    /* Base */
+    body {
+      margin: 0;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    /* Toggle Button */
+    .theme-toggle {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      z-index: 1000;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .theme-toggle:hover {
+      opacity: 0.85;
+    }
+
+    /* Container */
+    .container {
+      background: var(--panel-bg);
+      border-radius: 14px;
+      padding: 40px;
+      margin-top: 80px;
+      width: 90%;
+      max-width: 1100px;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 40px;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+      transition: background 0.4s ease;
+    }
+
+    /* Titles */
+    .panel .title {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+
+    .panel .subtitle {
+      font-size: 15px;
+      color: var(--subtext);
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    select,
+    input {
+      padding: 12px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 14px;
+      flex: 1;
+      transition: 0.3s ease;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: var(--text);
+      outline: none;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 12px 20px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-weight: 600;
+      text-transform: uppercase;
+      transition: 0.3s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.85;
+    }
+
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      background: var(--chip-bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .chip:hover {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+
+
+    .results {
+      background: var(--panel-bg);
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid var(--input-border);
+      max-height: 500px;
+      overflow-y: auto;
+      transition: background 0.4s ease;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--input-border);
+      padding-bottom: 8px;
+    }
+
+    .count {
+      background: var(--chip-bg);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+
+    body.light-mode .bg {
+      background: linear-gradient(to bottom, #eaf6ff, #ffffff);
+    }
+
+
+    .cloud {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.7;
+      animation: moveClouds 60s linear infinite;
+      filter: blur(12px);
+    }
+
+    .cloud:nth-child(1) {
+      width: 200px;
+      height: 60px;
+      top: 10%;
+      left: -200px;
+      animation-delay: 0s;
+    }
+
+    .cloud:nth-child(2) {
+      width: 150px;
+      height: 50px;
+      top: 30%;
+      left: -180px;
+      animation-delay: 15s;
+    }
+
+    .cloud:nth-child(3) {
+      width: 220px;
+      height: 70px;
+      top: 50%;
+      left: -250px;
+      animation-delay: 30s;
+    }
+
+    @keyframes moveClouds {
+      0% {
+        transform: translateX(0);
+      }
+
+      100% {
+        transform: translateX(120vw);
+      }
+    }
+
+
+    body:not(.light-mode) .bg {
+      background: radial-gradient(circle at 50% 20%, #0d1b2a, #000);
+    }
+
+    /* Stars */
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 3s infinite alternate;
+    }
+
+    .star:nth-child(1) {
+      top: 20%;
+      left: 25%;
+      animation-delay: 0s;
+    }
+
+    .star:nth-child(2) {
+      top: 40%;
+      left: 60%;
+      animation-delay: 1s;
+    }
+
+    .star:nth-child(3) {
+      top: 70%;
+      left: 40%;
+      animation-delay: 2s;
+    }
+
+    .star:nth-child(4) {
+      top: 10%;
+      left: 80%;
+      animation-delay: 0.5s;
+    }
+
+    .star:nth-child(5) {
+      top: 55%;
+      left: 15%;
+      animation-delay: 1.5s;
+    }
+
+    @keyframes twinkle {
+      from {
+        opacity: 0.2;
+        transform: scale(1);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1.4);
+      }
+    }
+
+
+    .moon-glow {
+      position: absolute;
+      top: 15%;
+      right: 20%;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, #f0f0f0, rgba(255, 255, 255, 0));
+      border-radius: 50%;
+      animation: pulseGlow 6s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+
+      0%,
+      100% {
+        opacity: 0.5;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.9;
+        transform: scale(1.1);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg"></div>
+  <div class="shape s1"></div>
+  <div class="shape s2"></div>
+
+  <div class="container" role="application" aria-label="Offline essential syntax reference">
+    <div class="panel" aria-hidden="false">
+      <div class="title">Essential Syntax Reference Offline</div>
+      <div class="subtitle">Choose language, type a keyword (e.g., <code>for loop</code>, <code>list</code>,
+        <code>function</code>), press Enter or Search.</div>
+
+      <div class="controls">
+        <select id="langSelect" aria-label="Select language">
+          <option value="all">All Languages</option>
+          <option value="python">Python</option>
+          <option value="javascript">JavaScript</option>
+          <option value="java">Java</option>
+          <option value="c">C</option>
+          <option value="cpp">C++</option>
+          <option value="csharp">C#</option>
+          <option value="go">Go</option>
+          <option value="rust">Rust</option>
+          <option value="ruby">Ruby</option>
+          <option value="php">PHP</option>
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+          <option value="sql">SQL</option>
+          <option value="bash">Bash</option>
+        </select>
+        <input id="searchInput" placeholder="Type keyword (list, for loop, if statement, function, class)..."
+          aria-label="Search keyword" />
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:8px">
+        <button class="btn" id="searchBtn">Search</button>
+        <button class="btn" id="clearBtn">Clear</button>
+      </div>
+
+      <div class="chips" aria-hidden="true">
+        <div class="chip" data-q="for loop">for loop</div>
+        <div class="chip" data-q="if statement">if statement</div>
+        <div class="chip" data-q="function">function</div>
+        <div class="chip" data-q="class">class</div>
+        <div class="chip" data-q="list">list / array</div>
+        <div class="chip" data-q="map">map / dict</div>
+      </div>
+
+      <hr style="margin:14px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)">
+
+      <div style="font-size:13px;color:#e0b400">This file contains essential snippets only. You can expand the database
+        inside the JS object in the file.</div>
+    </div>
+
+    <div class="results" id="results" role="region" aria-live="polite">
+      <div class="result-header">
+        <div>
+          <div style="font-weight:700;font-size:16px">Results</div>
+          <div style="font-size:12px;color:#b46900">Essential snippets for quick reference</div>
+        </div>
+        <div class="count" id="count">0 found</div>
+      </div>
+
+      <div id="resultsInner">
+        <div class="empty">No results yet — search for something like <code>python list</code>.</div>
+      </div>
+    </div>
+  </div>
+  <footer style="text-align:center;padding:12px;font-size:12px;color:#888;margin-top:20px;">
+    © <span id="year"></span> Essential Syntax Reference — Built by <strong id="year1">Mathan</strong>
+  </footer>
+  <button class="theme-toggle" id="themeToggle">
+    <span id="themeIcon">🌙</span>
+  </button>
+  <div class="bg">
+
+    <div class="cloud"></div>
+    <div class="cloud"></div>
+    <div class="cloud"></div>
+    <div class="star"></div>
+    <div class="star"></div>
+    <div class="star"></div>
+    <div class="star"></div>
+    <div class="star"></div>
+    <div class="moon-glow"></div>
+  </div>
+
+
+
+
+  <script>
+    const SYNTAX = {
+      python: {
+        "variables": { title: "Python — Variables", code: `# variables and types\nx = 10\nname = "Alice"\nis_active = True\npi = 3.14`, explain: "Dynamic typing — no declaration keyword required." },
+        "if statement": { title: "Python — If Statement", code: `x = 5\nif x > 0:\n    print("positive")\nelif x == 0:\n    print("zero")\nelse:\n    print("negative")`, explain: "Uses indentation for blocks; elif = else if." },
+        "for loop": { title: "Python — For Loop", code: `# iterate range\nfor i in range(5):\n    print(i)\n\n# iterate list\nfor item in [1,2,3]:\n    print(item)`, explain: "for..in style iteration over iterables." },
+        "while loop": { title: "Python — While Loop", code: `i = 0\nwhile i < 5:\n    print(i)\n    i += 1`, explain: "Standard while loop." },
+        "function": { title: "Python — Function", code: `def greet(name):\n    return f"Hello, {name}"\n\nprint(greet("Sam"))`, explain: "Define with def; supports default and keyword args." },
+        "lambda": { title: "Python — Lambda", code: `# anonymous function\nadd = lambda a,b: a+b\nprint(add(2,3))`, explain: "Short anonymous functions for single expressions." },
+        "list": { title: "Python — List", code: `lst = [1, 2, 3]\nlst.append(4)\nfor v in lst:\n    print(v)\n# list comprehension\nsquares = [x*x for x in range(5)]`, explain: "Ordered, mutable collections." },
+        "tuple": { title: "Python — Tuple", code: `point = (3, 4)\nx, y = point\nprint(x, y)`, explain: "Immutable ordered collection; supports unpacking." },
+        "set": { title: "Python — Set", code: `s = {1, 2, 3}\ns.add(4)\nprint(2 in s)`, explain: "Unordered unique collection, fast membership tests." },
+        "dict": { title: "Python — Dictionary", code: `d = {"name":"Alice","age":30}\nprint(d["name"])\nfor k,v in d.items():\n    print(k,v)`, explain: "Key-value mapping; keys unique." },
+        "file io": { title: "Python — File I/O", code: `with open('file.txt','r') as f:\n    text = f.read()\n\nwith open('out.txt','w') as f:\n    f.write('hello')`, explain: "Use with for safe file handling." },
+        "exception handling": { title: "Python — Try/Except", code: `try:\n    x = 1/0\nexcept ZeroDivisionError:\n    print("division by zero")\nfinally:\n    print("done")`, explain: "Catch exceptions and use finally for cleanup." },
+        "classes": { title: "Python — Classes", code: `class Person:\n    def __init__(self, name):\n        self.name = name\n    def greet(self):\n        return f"Hi {self.name}"\n\np = Person("Ana")\nprint(p.greet())`, explain: "Basic class, constructor, instance methods." },
+        "modules": { title: "Python — Modules / Import", code: `# mymodule.py\nPI = 3.14\n\ndef area(r):\n    return PI * r * r\n\n# usage\nimport math\nfrom math import sqrt\nprint(sqrt(16))`, explain: "Import standard or custom modules; from ... import." },
+        "generators": { title: "Python — Generator", code: `def countdown(n):\n    while n>0:\n        yield n\n        n -= 1\nfor x in countdown(3):\n    print(x)`, explain: "Yield produces values lazily (generators)." }
+      },
+
+      javascript: {
+        "variables": { title: "JavaScript — Variables", code: `// var, let, const\nlet x = 10;\nconst name = 'Alice';\nvar old = true;`, explain: "Use let/const; const for constants." },
+        "if statement": { title: "JavaScript — If Statement", code: `let x = 5;\nif (x > 0) {\n  console.log('positive');\n} else if (x === 0) {\n  console.log('zero');\n} else {\n  console.log('negative');\n}`, explain: "Use === for strict equality." },
+        "for loop": { title: "JavaScript — For Loop", code: `for (let i = 0; i < 5; i++) {\n  console.log(i);\n}\n// for..of\nfor (const v of [1,2,3]) console.log(v);`, explain: "Classic C-style or for..of for iterables." },
+        "function": { title: "JavaScript — Function", code: `function add(a,b){ return a+b; }\nconst mul = (a,b) => a*b;`, explain: "Function declarations or arrow functions." },
+        "promise": { title: "JavaScript — Promise / Async", code: `// promise\nfetch('/data.json').then(r=>r.json()).then(d=>console.log(d));\n// async/await\nasync function load(){ const r = await fetch('/data.json'); const d = await r.json(); }`, explain: "Handle async operations." },
+        "array": { title: "JavaScript — Array", code: `let arr = [1,2,3];\narr.push(4);\nconst doubled = arr.map(x => x*2);`, explain: "Dynamic arrays with many helper methods." },
+        "object": { title: "JavaScript — Object", code: `let obj = {name:'A', age:20};\nconsole.log(obj.name);\nfor (let k in obj) console.log(k,obj[k]);`, explain: "Key-value maps; use Map for advanced needs." },
+        "destructuring": { title: "JavaScript — Destructuring", code: `const [a,b] = [1,2];\nconst {name,age} = {name:'X', age:30};`, explain: "Extract values from arrays/objects succinctly." },
+        "classes": { title: "JavaScript — Classes", code: `class Person {\n  constructor(name){ this.name = name }\n  greet(){ return 'Hi '+this.name }\n}\nconst p = new Person('Z')`, explain: "ES6 class sugar over prototypes." },
+        "dom": { title: "JavaScript — DOM Select", code: `const el = document.querySelector('#id');\nel.addEventListener('click', ()=> console.log('click'));`, explain: "Select and manipulate DOM elements." },
+        "event loop": { title: "JavaScript — Event Loop", code: `console.log('A');\nsetTimeout(()=>console.log('B'),0);\nconsole.log('C'); // prints A C B`, explain: "Microtasks and macrotasks ordering." },
+        "fetch": { title: "JavaScript — Fetch API", code: `fetch('/api').then(r=>r.json()).then(data=>console.log(data)).catch(e=>console.error(e));`, explain: "Modern network calls returning Promises." },
+        "spread rest": { title: "JavaScript — Spread / Rest", code: `const a = [1,2]; const b = [...a,3];\nfunction fn(...args){ return args.length }`, explain: "Spread expands, rest collects parameters." },
+        "map filter reduce": { title: "JavaScript — Map/Filter/Reduce", code: `[1,2,3].map(x=>x*2).filter(x=>x>2).reduce((s,x)=>s+x,0);`, explain: "Functional array methods for transformations." },
+        "modules": { title: "JavaScript — Modules (ESM)", code: `// export\nexport const PI = 3.14;\n// import\nimport {PI} from './math.js';`, explain: "ES modules with import/export syntax." }
+      },
+
+      java: {
+        "variables": { title: "Java — Variables", code: `int x = 10;\nString name = "Alice";\nboolean ok = true;`, explain: "Statically typed; declare type." },
+        "if statement": { title: "Java — If Statement", code: `int x=5;\nif (x>0) System.out.println("positive");\nelse if (x==0) System.out.println("zero");\nelse System.out.println("neg");`, explain: "Use == for primitives; equals() for objects." },
+        "for loop": { title: "Java — For Loop", code: `for (int i=0;i<5;i++) System.out.println(i);\nint[] arr = {1,2,3};\nfor (int v : arr) System.out.println(v);`, explain: "Classic and enhanced for-each." },
+        "method": { title: "Java — Method / Function", code: `public int add(int a, int b){ return a+b; }`, explain: "Methods inside classes; specify return type." },
+        "class": { title: "Java — Class", code: `public class Person {\n  private String name;\n  public Person(String name){ this.name = name; }\n  public void say(){ System.out.println(name); }\n}`, explain: "OOP with access modifiers." },
+        "arraylist": { title: "Java — ArrayList", code: `import java.util.ArrayList;\nArrayList<String> list = new ArrayList<>();\nlist.add("one");`, explain: "Resizable arrays from java.util." },
+        "try catch": { title: "Java — Exception Handling", code: `try{ int x = 1/0; } catch(ArithmeticException e){ e.printStackTrace(); }`, explain: "Catch exceptions with try/catch/finally." },
+        "generics": { title: "Java — Generics", code: `List<String> names = new ArrayList<>();`, explain: "Type-safe containers using generics." },
+        "streams": { title: "Java — Streams", code: `List<Integer> nums = List.of(1,2,3);\nint sum = nums.stream().mapToInt(i->i).sum();`, explain: "Functional-style operations on collections." },
+        "lambda": { title: "Java — Lambda", code: `Runnable r = () -> System.out.println("hi"); new Thread(r).start();`, explain: "Short anonymous functions (since Java 8)." },
+        "inheritance": { title: "Java — Inheritance", code: `class A{}\nclass B extends A{}`, explain: "Subclassing with extends." },
+        "interfaces": { title: "Java — Interface", code: `interface Fly{ void fly(); }\nclass Bird implements Fly{ public void fly(){} }`, explain: "Define contracts that classes implement." },
+        "file io": { title: "Java — File I/O", code: `import java.nio.file.*;\nString s = Files.readString(Path.of("file.txt"));`, explain: "NIO offers simple file operations." },
+        "thread": { title: "Java — Threading", code: `Thread t = new Thread(() -> System.out.println("run")); t.start();`, explain: "Create threads with Runnable or extend Thread." }
+      },
+
+      c: {
+        "variables": { title: "C — Variables", code: `int x = 10;\nchar ch = 'A';\nfloat f = 3.14;`, explain: "Static typed and manual memory model." },
+        "if statement": { title: "C — If Statement", code: `#include <stdio.h>\nint main(){ int x=5; if(x>0) printf(\"+\\n\"); return 0; }`, explain: "Use printf for output." },
+        "for loop": { title: "C — For Loop", code: `for (int i=0;i<5;i++){\n  printf(\"%d\\n\", i);\n}`, explain: "Classic C loop." },
+        "pointer": { title: "C — Pointer", code: `int x=10; int *p=&x; printf(\"%d\\n\", *p);`, explain: "& gives address, * dereferences." },
+        "malloc": { title: "C — Dynamic Allocation", code: `int *p = malloc(sizeof(int)*10);\nfree(p);`, explain: "Allocate and free memory manually." },
+        "struct": { title: "C — Struct", code: `struct Point { int x; int y; };\nstruct Point p = {1,2};`, explain: "Aggregate data via struct." },
+        "stdio": { title: "C — File I/O", code: `FILE *f = fopen(\"file.txt\",\"r\"); if(f){ fclose(f); }`, explain: "Use fopen/fclose/fread/fwrite." },
+        "string": { title: "C — String", code: `char s[20] = \"hello\"; printf(\"%s\", s);`, explain: "C-strings are char arrays terminated with '\\0'." },
+        "const volatile": { title: "C — Qualifiers", code: `const int N = 10; volatile int flag;`, explain: "const read-only, volatile for special memory." },
+        "typedef": { title: "C — Typedef", code: `typedef struct Point { int x,y; } Point;`, explain: "Create type aliases with typedef." },
+        "enum": { title: "C — Enum", code: `enum Color { RED, GREEN, BLUE };`, explain: "Named integer constants." },
+        "bitwise": { title: "C — Bitwise Ops", code: `int x = 1<<3; // 8`, explain: "Shift and bitwise operators & | ^ ~." },
+        "function pointer": { title: "C — Function Pointer", code: `int add(int a,int b){return a+b;} int (*f)(int,int)=add;`, explain: "Store function addresses and call via pointer." },
+        "header guard": { title: "C — Header Guard", code: `#ifndef MY_H\n#define MY_H\n// declarations\n#endif`, explain: "Prevent multiple include issues." }
+      },
+
+      cpp: {
+        "variables": { title: "C++ — Variables", code: `int x = 10;\nstd::string s = \"hi\";\nauto z = 3.14;`, explain: "Use auto for type inference." },
+        "for loop": { title: "C++ — For Loop", code: `for (int i=0;i<5;i++) std::cout<<i<<\"\\n\";\nstd::vector<int> v = {1,2,3}; for(auto x: v) std::cout<<x;`, explain: "Range-based for works well." },
+        "class": { title: "C++ — Class", code: `class Person{ std::string name; public: Person(std::string n):name(n){} void say(){ std::cout<<name; } };`, explain: "Constructors and methods." },
+        "vector": { title: "C++ — std::vector", code: `#include <vector>\nstd::vector<int> v; v.push_back(1);`, explain: "Dynamic array container." },
+        "pointer reference": { title: "C++ — Pointer / Reference", code: `int x=5; int *p=&x; int &r = x;`, explain: "Pointers and references (aliases)." },
+        "smart ptr": { title: "C++ — Smart Pointers", code: `#include <memory>\nauto p = std::make_unique<int>(5);`, explain: "Manage memory with RAII using unique_ptr/shared_ptr." },
+        "template": { title: "C++ — Template", code: `template<typename T> T add(T a, T b){ return a+b; }`, explain: "Generic programming with templates." },
+        "move semantics": { title: "C++ — Move Semantics", code: `std::string s = std::move(t);`, explain: "Efficiently transfer resources." },
+        "std::map": { title: "C++ — std::map", code: `#include <map>\nstd::map<std::string,int> m; m[\"a\"]=1;`, explain: "Ordered associative container." },
+        "lambda": { title: "C++ — Lambda", code: `auto f = [](int a,int b){ return a+b; };`, explain: "Inline anonymous functions." },
+        "io": { title: "C++ — IO", code: `#include <iostream>\nstd::cout << \"Hello\" << std::endl;`, explain: "Standard output/input via iostream." },
+        "exception": { title: "C++ — Exception", code: `try{ throw std::runtime_error(\"err\"); } catch(const std::exception &e){}`, explain: "Exception handling with try/catch." },
+        "namespace": { title: "C++ — Namespace", code: `namespace ns{ int x=1; } using namespace ns;`, explain: "Organize code and avoid name clashes." },
+        "constexpr": { title: "C++ — Constexpr", code: `constexpr int square(int x){ return x*x; }`, explain: "Compile-time constants and functions." }
+      },
+
+      csharp: {
+        "variables": { title: "C# — Variables", code: `int x = 10;\nstring name = \"A\";\nvar y = 4;`, explain: "Use var for type inference within local scope." },
+        "if": { title: "C# — If Statement", code: `if (x>0) Console.WriteLine(\"+\"); else Console.WriteLine(\"-\");`, explain: "Similar C-style syntax." },
+        "for": { title: "C# — For Loop", code: `for(int i=0;i<5;i++) Console.WriteLine(i);`, explain: "Classic loops exist." },
+        "class": { title: "C# — Class", code: `public class Person { public string Name; public Person(string name){ Name=name; } }`, explain: "OOP type system." },
+        "list": { title: "C# — List", code: `using System.Collections.Generic; List<int> list = new List<int>(); list.Add(1);`, explain: "Generic List collection." },
+        "linq": { title: "C# — LINQ", code: `var q = nums.Where(n => n%2==0).Select(n=>n*2);`, explain: "Query-like operations over collections." },
+        "async await": { title: "C# — Async/Await", code: `async Task<int> Get(){ await Task.Delay(100); return 1; }`, explain: "Asynchronous programming with Tasks." },
+        "properties": { title: "C# — Properties", code: `public string Name { get; set; }`, explain: "Encapsulate fields with properties." },
+        "interface": { title: "C# — Interface", code: `public interface IFly{ void Fly(); }`, explain: "Define contracts for classes." },
+        "enum": { title: "C# — Enum", code: `enum Color { Red, Green, Blue }`, explain: "Named integer constants." },
+        "struct": { title: "C# — Struct", code: `public struct Point{ public int X; public int Y; }`, explain: "Value types for lightweight objects." },
+        "event": { title: "C# — Events", code: `public event EventHandler Clicked;`, explain: "Publish-subscribe pattern via events." },
+        "exception": { title: "C# — Exception Handling", code: `try{ } catch(Exception ex){ Console.WriteLine(ex.Message); }`, explain: "Catch exceptions similar to Java." },
+        "using": { title: "C# — Using Statement", code: `using(var r = new Resource()){ /* use */ }`, explain: "Automatic disposal of IDisposable objects." }
+      },
+
+      go: {
+        "variables": { title: "Go — Variables", code: `var x int = 10\nname := "Alice"`, explain: "Short declaration := inside functions." },
+        "if": { title: "Go — If", code: `if x > 0 {\n  fmt.Println(\"+\")\n}`, explain: "No parentheses around condition." },
+        "for": { title: "Go — For Loop", code: `for i := 0; i < 5; i++ { fmt.Println(i) }\nfor _, v := range arr { fmt.Println(v) }`, explain: "for is the only loop construct." },
+        "function": { title: "Go — Function", code: `func add(a int, b int) int { return a+b }`, explain: "Define with func; multiple return values supported." },
+        "multiple returns": { title: "Go — Multiple Returns", code: `func divmod(a,b int) (int,int){ return a/b, a%b }`, explain: "Functions can return multiple values." },
+        "goroutine": { title: "Go — Goroutine", code: `go func(){ fmt.Println("async") }()`, explain: "Lightweight concurrency with goroutines." },
+        "channel": { title: "Go — Channel", code: `ch := make(chan int)\ngo func(){ ch <- 1 }()\nv := <-ch`, explain: "Communicate between goroutines via channels." },
+        "struct": { title: "Go — Struct", code: `type Person struct { Name string; Age int }\np := Person{Name:\"A\"}`, explain: "Structs are used for data types." },
+        "interface": { title: "Go — Interface", code: `type Stringer interface { String() string }`, explain: "Implicit interfaces based on method set." },
+        "defer": { title: "Go — Defer", code: `defer fmt.Println("end")\nfmt.Println("start")`, explain: "Deferred calls run at function return." },
+        "map": { title: "Go — Map", code: `m := map[string]int{\"a\":1}\nif v, ok := m[\"a\"]; ok { fmt.Println(v) }`, explain: "Hash maps with existence check." },
+        "error handling": { title: "Go — Error Handling", code: `if err != nil { return err }`, explain: "Errors are returned as values." },
+        "package": { title: "Go — Package", code: `package main\nimport \"fmt\"\nfunc main(){ fmt.Println(\"hi\") }`, explain: "Organize code using packages; main is entry." },
+        "pointer": { title: "Go — Pointer", code: `x := 5; p := &x; *p = 6`, explain: "Pointers exist but no pointer arithmetic." }
+      },
+
+      rust: {
+        "variables": { title: "Rust — Variables", code: `let x = 5; // immutable\nlet mut y = 10; // mutable`, explain: "By default immutable, use mut for mutable." },
+        "if": { title: "Rust — If", code: `if x > 0 { println!(\"+\"); } else { println!(\"-\"); }`, explain: "Similar structure; expressions return values." },
+        "for": { title: "Rust — For Loop", code: `for i in 0..5 { println!(\"{}\", i); }`, explain: "Range iteration with .. or ..=" },
+        "function": { title: "Rust — Function", code: `fn add(a: i32, b: i32) -> i32 { a + b }`, explain: "Specify types and return type." },
+        "struct": { title: "Rust — Struct", code: `struct Point { x: i32, y: i32 }\nlet p = Point { x:1, y:2 };`, explain: "Structs and pattern matching are common." },
+        "ownership": { title: "Rust — Ownership", code: `let s = String::from(\"hi\"); let t = s; // s moved`, explain: "Ownership and moves prevent data races." },
+        "borrowing": { title: "Rust — Borrowing", code: `fn len(s: &String)->usize { s.len() }`, explain: "References allow borrowing without transferring ownership." },
+        "slice": { title: "Rust — Slice", code: `let arr = [1,2,3]; let s = &arr[0..2];`, explain: "Views into sequences without copying." },
+        "enum": { title: "Rust — Enum", code: `enum Msg { Quit, Move{x:i32,y:i32}, Write(String) }`, explain: "Algebraic data types (enums) with data." },
+        "match": { title: "Rust — Match", code: `match x { 1 => println!(\"one\"), _ => println!(\"other\") }`, explain: "Powerful pattern matching." },
+        "result": { title: "Rust — Result / Error", code: `fn read() -> Result<String, std::io::Error> { Ok(String::new()) }`, explain: "Result<T,E> for recoverable errors." },
+        "trait": { title: "Rust — Trait", code: `trait Speak { fn speak(&self); }`, explain: "Abstract behavior via traits." },
+        "iterator": { title: "Rust — Iterator", code: `let v = vec![1,2,3]; for x in v.iter(){ println!(\"{}\",x) }`, explain: "Iterators and adapters are common." },
+        "cargo": { title: "Rust — Cargo", code: `// Cargo manages packages: cargo build, cargo run`, explain: "Use cargo for building and dependency management." }
+      },
+
+      ruby: {
+        "variables": { title: "Ruby — Variables", code: `x = 10\nname = "Alice"`, explain: "Dynamic typing; conventions for naming." },
+        "if": { title: "Ruby — If", code: `if x > 0\n  puts 'positive'\nelsif x == 0\n  puts 'zero'\nelse\n  puts 'negative'\nend`, explain: "end terminates blocks." },
+        "for": { title: "Ruby — For Loop", code: `for i in 0..4\n  puts i\nend\n# or each\n[1,2,3].each { |v| puts v }`, explain: "Enumerable patterns common." },
+        "def": { title: "Ruby — Method", code: `def greet(name)\n  \"Hello #{name}\"\nend`, explain: "String interpolation with #{ }." },
+        "class": { title: "Ruby — Class", code: `class Person\n  def initialize(name)\n    @name = name\n  end\n  def say\n    puts @name\n  end\nend`, explain: "Instance vars with @." },
+        "blocks": { title: "Ruby — Blocks", code: `[1,2,3].map { |n| n*2 }`, explain: "Pass an anonymous block to methods." },
+        "symbol": { title: "Ruby — Symbol", code: `h = {name: 'A'}`, explain: "Symbols are lightweight immutable identifiers." },
+        "mixins": { title: "Ruby — Mixin (Module)", code: `module M; def m; 'm' end; end\nclass C; include M; end`, explain: "Share behavior via modules." },
+        "exceptions": { title: "Ruby — Exception", code: `begin\n  1/0\nrescue ZeroDivisionError => e\n  puts e\nend`, explain: "rescue handles exceptions." },
+        "file io": { title: "Ruby — File I/O", code: `File.open('f.txt','r'){|f| puts f.read }`, explain: "Block form ensures file closure." },
+        "regex": { title: "Ruby — Regex", code: `if 'abc' =~ /b/ then puts 'match' end`, explain: "Powerful regex support." },
+        "gems": { title: "Ruby — Gems", code: `# Gemfile\ngem 'rails'`, explain: "Package management via gems and Bundler." },
+        "symbol vs string": { title: "Ruby — Symbol vs String", code: `:name.object_id != 'name'.object_id`, explain: "Symbols are immutable and reused." },
+        "yield": { title: "Ruby — Yield", code: `def twice; yield; yield; end\ntwice{ puts 'hi' }`, explain: "Yield passes control to provided block." }
+      },
+
+      php: {
+        "variables": { title: "PHP — Variables", code: `$x = 10;\n$name = "Alice";`, explain: "Variables start with $." },
+        "if": { title: "PHP — If", code: `if ($x > 0) { echo 'pos'; } elseif ($x == 0) { echo 'zero'; } else { echo 'neg'; }`, explain: "Similar C-like syntax." },
+        "for": { title: "PHP — For Loop", code: `for ($i=0;$i<5;$i++) { echo $i; }`, explain: "Classic loop." },
+        "function": { title: "PHP — Function", code: `function add($a,$b){ return $a+$b; }`, explain: "Declare with function keyword." },
+        "array": { title: "PHP — Array", code: `$arr = [1,2,3]; $arr[] = 4; foreach($arr as $v) echo $v;`, explain: "Arrays can be associative." },
+        "foreach": { title: "PHP — Foreach", code: `foreach($map as $k => $v) { echo $k.$v; }`, explain: "Iterate arrays and associative arrays." },
+        "session": { title: "PHP — Session", code: `session_start(); $_SESSION['u']='bob';`, explain: "Server side session handling." },
+        "pdo": { title: "PHP — PDO (DB)", code: `$db = new PDO($dsn,$u,$p); $stmt = $db->query('SELECT * FROM users');`, explain: "Use PDO for DB connections and prepared statements." },
+        "oop": { title: "PHP — OOP", code: `class Person { public $name; function __construct($n){$this->name=$n;} }`, explain: "PHP supports classes, inheritance." },
+        "namespaces": { title: "PHP — Namespace", code: `namespace App; class A{}`, explain: "Organize code and avoid collisions." },
+        "error": { title: "PHP — Error Handling", code: `try{ } catch(Exception $e){ echo $e->getMessage(); }`, explain: "Exceptions handling via try/catch." },
+        "include require": { title: "PHP — Include/Require", code: `include 'lib.php'; require_once 'lib2.php';`, explain: "Load code files; require halts on failure." },
+        "superglobals": { title: "PHP — Superglobals", code: `$_GET['q']; $_POST['p']; $_SERVER['REQUEST_METHOD']`, explain: "Predefined arrays for request data." },
+        "json": { title: "PHP — JSON", code: `echo json_encode(['a'=>1]); $d=json_decode($s,true);`, explain: "Encode/decode JSON." }
+      },
+
+      html: {
+        "basic": { title: "HTML — Basic", code: `<!doctype html>\n<html>\n  <head><meta charset=\"utf-8\"><title>Page</title></head>\n  <body>\n    <h1>Hello</h1>\n  </body>\n</html>`, explain: "Basic HTML document structure." },
+        "link": { title: "HTML — Link", code: `<a href="https://example.com" target="_blank" rel="noopener">Visit</a>`, explain: "Anchor tag with security attributes." },
+        "form": { title: "HTML — Form", code: `<form action="/submit" method="post">\n  <input name="name" placeholder="Name">\n  <button type="submit">Send</button>\n</form>`, explain: "Forms submit data to the server." },
+        "images": { title: "HTML — Image", code: `<img src="photo.jpg" alt="photo" width="200">`, explain: "Use alt for accessibility." },
+        "semantic": { title: "HTML — Semantic Tags", code: `<header><nav></nav></header><main></main><footer></footer>`, explain: "Use semantic elements for structure and accessibility." },
+        "table": { title: "HTML — Table", code: `<table><tr><th>Name</th><td>Alice</td></tr></table>`, explain: "Tabular data markup." },
+        "audio video": { title: "HTML — Audio/Video", code: `<video src="vid.mp4" controls></video><audio controls src="a.mp3"></audio>`, explain: "Native media elements." },
+        "meta": { title: "HTML — Meta Tags", code: `<meta name="viewport" content="width=device-width,initial-scale=1">`, explain: "Important metadata for rendering and SEO." },
+        "iframe": { title: "HTML — iframe", code: `<iframe src="https://example.com" title="frame"></iframe>`, explain: "Embed external content (use sparingly)." },
+        "list": { title: "HTML — Lists", code: `<ul><li>One</li><li>Two</li></ul>`, explain: "Ordered/un-ordered lists." },
+        "accessibility": { title: "HTML — Accessibility", code: `<label for="email">Email</label><input id="email" name="email">`, explain: "Associate labels with inputs for A11y." },
+        "svg": { title: "HTML — SVG Inline", code: `<svg width="100" height="100"><circle cx="50" cy="50" r="40"/></svg>`, explain: "Scalable vector graphics inline in markup." },
+        "data attributes": { title: "HTML — Data Attributes", code: `<div data-id="123"></div>`, explain: "Custom attributes accessible from JS via dataset." },
+        "microdata": { title: "HTML — Microdata / Schema", code: `<div itemscope itemtype="http://schema.org/Person"><span itemprop="name">A</span></div>`, explain: "Add structured data for search engines." }
+      },
+
+      css: {
+        "center": { title: "CSS — Center element", code: `.container{ display:flex; align-items:center; justify-content:center; height:100vh; }`, explain: "Flexbox for centering." },
+        "grid": { title: "CSS — Grid", code: `.grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }`, explain: "CSS Grid for layouts." },
+        "responsive": { title: "CSS — Responsive", code: `@media(max-width:600px){ .sidebar{ display:none; } }`, explain: "Use media queries for responsiveness." },
+        "typography": { title: "CSS — Typography", code: `body{ font-family:system-ui, sans-serif; line-height:1.5 }`, explain: "Set base font and line-height." },
+        "variables": { title: "CSS — Custom Properties", code: `:root{ --accent:#06f } .btn{ background:var(--accent) }`, explain: "Reusable CSS variables." },
+        "flex": { title: "CSS — Flexbox", code: `.row{ display:flex; gap:8px; align-items:center }`, explain: "Flexible box layout model." },
+        "animations": { title: "CSS — Animations", code: `@keyframes fade{ from{opacity:0} to{opacity:1} } .fade{ animation:fade 0.5s }`, explain: "Define and apply keyframe animations." },
+        "transforms": { title: "CSS — Transforms", code: `.card:hover{ transform:translateY(-6px) scale(1.02); }`, explain: "Translate, scale, rotate elements." },
+        "pseudo": { title: "CSS — Pseudo Selectors", code: `a:hover{ text-decoration:underline } input:focus{ outline:none }`, explain: "Style element states with :hover, :focus." },
+        "grid areas": { title: "CSS — Grid Areas", code: `.layout{ display:grid; grid-template-areas: 'h h' 's m' }`, explain: "Named grid areas for layout." },
+        "clamp": { title: "CSS — clamp()", code: `font-size: clamp(1rem, 2.5vw, 1.5rem);`, explain: "Responsive sizes with min/max middle value." },
+        "object-fit": { title: "CSS — Object-fit", code: `img{ width:100%; height:200px; object-fit:cover; }`, explain: "Cover or contain media inside boxes." },
+        "backdrop": { title: "CSS — Backdrop Filter", code: `.blur{ backdrop-filter: blur(6px); }`, explain: "Apply filters behind translucent elements." },
+        "shadow": { title: "CSS — Box Shadow", code: `.card{ box-shadow: 0 6px 18px rgba(0,0,0,0.08); }`, explain: "Depth with shadows." }
+      },
+
+      sql: {
+        "select": { title: "SQL — SELECT", code: `SELECT id, name FROM users WHERE active = 1 ORDER BY name;`, explain: "Basic select with where and order." },
+        "insert": { title: "SQL — INSERT", code: `INSERT INTO users (name, email) VALUES ('A', 'a@example.com');`, explain: "Insert new rows." },
+        "update": { title: "SQL — UPDATE", code: `UPDATE users SET active=0 WHERE last_login < '2024-01-01';`, explain: "Modify existing rows." },
+        "delete": { title: "SQL — DELETE", code: `DELETE FROM sessions WHERE expires < NOW();`, explain: "Remove rows matching criteria." },
+        "join": { title: "SQL — JOIN", code: `SELECT u.name, o.total FROM users u JOIN orders o ON u.id = o.user_id;`, explain: "Join related tables." },
+        "left join": { title: "SQL — LEFT JOIN", code: `SELECT u.name, o.total FROM users u LEFT JOIN orders o ON u.id=o.user_id;`, explain: "Keep all left rows even if right is null." },
+        "group by": { title: "SQL — GROUP BY", code: `SELECT category, COUNT(*) FROM products GROUP BY category;`, explain: "Aggregate rows per group." },
+        "having": { title: "SQL — HAVING", code: `SELECT user_id, COUNT(*) c FROM orders GROUP BY user_id HAVING c>5;`, explain: "Filter groups after aggregation." },
+        "index": { title: "SQL — Index", code: `CREATE INDEX idx_users_email ON users(email);`, explain: "Speed up lookups with indexes." },
+        "transaction": { title: "SQL — Transaction", code: `BEGIN; UPDATE a SET v=v-1; UPDATE b SET v=v+1; COMMIT;`, explain: "Ensure atomic multi-statement changes." },
+        "subquery": { title: "SQL — Subquery", code: `SELECT * FROM users WHERE id IN (SELECT user_id FROM orders WHERE total>100);`, explain: "Use queries inside queries." },
+        "window functions": { title: "SQL — Window Functions", code: `SELECT id, SUM(total) OVER (PARTITION BY user_id) FROM orders;`, explain: "Row-wise aggregations with windows." },
+        "cte": { title: "SQL — CTE (WITH)", code: `WITH recent AS (SELECT * FROM orders WHERE created_at > NOW()-INTERVAL '7 days') SELECT * FROM recent;`, explain: "Common table expressions for readability." },
+        "limit offset": { title: "SQL — LIMIT / OFFSET", code: `SELECT * FROM items ORDER BY id LIMIT 10 OFFSET 20;`, explain: "Paginate results." }
+      },
+
+      bash: {
+        "variables": { title: "Bash — Variables", code: `name="Alice"\necho $name`, explain: "No spaces around assignment." },
+        "if": { title: "Bash — If", code: `if [ $x -gt 0 ]; then\n  echo "positive"\nfi`, explain: "Use test [ ] for conditions." },
+        "for": { title: "Bash — For Loop", code: `for i in 1 2 3; do\n  echo $i\ndone`, explain: "Iterate lists of words." },
+        "while": { title: "Bash — While", code: `i=0\nwhile [ $i -lt 5 ]; do\n  echo $i\n  i=$((i+1))\ndone`, explain: "Loop until a condition breaks." },
+        "functions": { title: "Bash — Function", code: `greet(){ echo "Hi $1"; }\ngreet Alice`, explain: "Define and call shell functions." },
+        "args": { title: "Bash — Positional Args", code: `echo "First: $1, All: $@"`, explain: "Access script arguments via $1, $2, $@." },
+        "pipes": { title: "Bash — Pipes", code: `ls -la | grep '^d'`, explain: "Connect commands via | to stream output." },
+        "redirect": { title: "Bash — Redirect", code: `echo hi > out.txt 2>&1`, explain: "Redirect stdout/stderr to files." },
+        "cron": { title: "Bash — Cron Example", code: `# crontab: run at 2am\n0 2 * * * /path/to/script.sh`, explain: "Schedule recurring tasks." },
+        "grep awk sed": { title: "Bash — Text Tools", code: `grep 'foo' file | awk '{print $1}' | sed 's/a/b/'`, explain: "Powerful command-line text processing." },
+        "chmod": { title: "Bash — Permissions", code: `chmod +x script.sh`, explain: "Change executable permissions." },
+        "ssh scp": { title: "Bash — SSH/SCP", code: `scp file user@host:/path\nssh user@host`, explain: "Remote command and file transfer." },
+        "here doc": { title: "Bash — Here Document", code: `cat <<EOF\nmulti\nline\nEOF`, explain: "Provide multi-line input to commands." },
+        "exit codes": { title: "Bash — Exit Codes", code: `if somecmd; then echo ok; else echo fail; fi\nexit 0`, explain: "Use exit codes to indicate success/failure." }
+      }
+    };
+
+
+    const langSelect = document.getElementById('langSelect');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const resultsInner = document.getElementById('resultsInner');
+    const countEl = document.getElementById('count');
+    const chips = document.querySelectorAll('.chip');
+
+    function normalize(s) { return (s || '').toString().trim().toLowerCase(); }
+
+    function searchAndRender() {
+      const q = normalize(searchInput.value);
+      const lang = langSelect.value;
+      if (!q) {
+        resultsInner.innerHTML = '<div class="empty">Type a keyword and press Search or Enter (e.g., "for loop", "list", "function").</div>';
+        countEl.textContent = '0 found';
+        return;
+      }
+
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const matches = [];
+
+      const languages = lang === 'all' ? Object.keys(SYNTAX) : [lang];
+      languages.forEach(l => {
+        const bucket = SYNTAX[l] || {};
+        Object.keys(bucket).forEach(key => {
+          const combined = (key + ' ' + (bucket[key].title || '') + ' ' + (bucket[key].explain || '')).toLowerCase();
+          // require all tokens present in haystack
+          if (tokens.every(t => combined.includes(t))) {
+            matches.push({ lang: l, key: key, item: bucket[key] });
+          }
+        });
+      });
+
+      // if no exact matches and searching all, try looser match (any token)
+      if (matches.length === 0 && lang === 'all') {
+        Object.keys(SYNTAX).forEach(l => {
+          const bucket = SYNTAX[l];
+          Object.keys(bucket).forEach(key => {
+            const combined = (key + ' ' + (bucket[key].title || '') + ' ' + (bucket[key].explain || '')).toLowerCase();
+            if (tokens.some(t => combined.includes(t))) {
+              matches.push({ lang: l, key: key, item: bucket[key] });
+            }
+          });
+        });
+      }
+
+      renderResults(matches);
+    }
+
+    function renderResults(matches) {
+      if (matches.length === 0) {
+        resultsInner.innerHTML = '<div class="empty">No snippets found. Try different keywords like "array", "function", "class", or pick a specific language.</div>';
+        countEl.textContent = '0 found';
+        return;
+      }
+      countEl.textContent = `${matches.length} found`;
+      resultsInner.innerHTML = '';
+      matches.forEach(m => {
+        const snip = document.createElement('div');
+        snip.className = 'snippet';
+        // meta
+        const meta = document.createElement('div'); meta.className = 'meta';
+        const left = document.createElement('div'); left.innerHTML = `<div class="topic">${m.item.title}</div>`;
+        const right = document.createElement('div'); right.style.display = 'flex'; right.style.gap = '8px';
+        const badge = document.createElement('div'); badge.className = 'badge'; badge.textContent = m.lang.toUpperCase();
+        const copy = document.createElement('button'); copy.className = 'copy-btn'; copy.textContent = 'Copy';
+        copy.onclick = () => {
+          navigator.clipboard.writeText(m.item.code).then(() => {
+            copy.textContent = 'Copied!';
+            setTimeout(() => copy.textContent = 'Copy', 1200);
+          }).catch(() => alert('Copy failed — clipboard blocked.'));
+        };
+        right.appendChild(badge); right.appendChild(copy);
+        meta.appendChild(left); meta.appendChild(right);
+
+        const pre = document.createElement('pre'); pre.innerText = m.item.code;
+        const explain = document.createElement('div'); explain.className = 'explain'; explain.textContent = m.item.explain || '';
+
+        snip.appendChild(meta); snip.appendChild(pre); snip.appendChild(explain);
+        resultsInner.appendChild(snip);
+      });
+    }
+
+    // events
+    searchBtn.addEventListener('click', searchAndRender);
+    clearBtn.addEventListener('click', () => { searchInput.value = ''; langSelect.value = 'all'; resultsInner.innerHTML = '<div class=\"empty\">Cleared. Type a keyword and press Search.</div>'; countEl.textContent = '0 found'; });
+    searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') searchAndRender(); });
+    chips.forEach(c => c.addEventListener('click', () => { searchInput.value = c.getAttribute('data-q') || c.innerText; searchAndRender(); }));
+
+    // initial popular results
+    window.addEventListener('load', () => {
+      const popular = [
+        { lang: 'python', key: 'list' },
+        { lang: 'javascript', key: 'function' },
+        { lang: 'java', key: 'for loop' },
+        { lang: 'c', key: 'pointer' }
+      ];
+      const init = [];
+      popular.forEach(p => { if (SYNTAX[p.lang] && SYNTAX[p.lang][p.key]) init.push({ lang: p.lang, item: SYNTAX[p.lang][p.key] }); });
+      if (init.length > 0) {
+        const matches = init.map((x, i) => ({ lang: Object.keys(SYNTAX)[i] || 'python', key: x.key, item: x.item })); // simple
+        // just render a few by searching directly
+        const simple = [];
+        init.forEach((it, idx) => simple.push({ lang: Object.keys(SYNTAX)[idx] || 'python', item: it.item }));
+        // render manually
+        resultsInner.innerHTML = '';
+        init.forEach(it => {
+          const snip = document.createElement('div'); snip.className = 'snippet';
+          const meta = document.createElement('div'); meta.className = 'meta';
+          const left = document.createElement('div'); left.innerHTML = `<div class="topic">${it.item.title}</div>`;
+          const right = document.createElement('div'); right.style.display = 'flex'; right.style.gap = '8px';
+          const badge = document.createElement('div'); badge.className = 'badge'; badge.textContent = Object.keys(SYNTAX).find(k => SYNTAX[k] === SYNTAX[it.lang]) || '';
+          const copy = document.createElement('button'); copy.className = 'copy-btn'; copy.textContent = 'Copy';
+          copy.onclick = () => navigator.clipboard.writeText(it.item.code).then(() => { copy.textContent = 'Copied!'; setTimeout(() => copy.textContent = 'Copy', 1200) }).catch(() => alert('Copy blocked'));
+          right.appendChild(badge); right.appendChild(copy);
+          meta.appendChild(left); meta.appendChild(right);
+          const pre = document.createElement('pre'); pre.innerText = it.item.code;
+          const explain = document.createElement('div'); explain.className = 'explain'; explain.textContent = it.item.explain || '';
+          snip.appendChild(meta); snip.appendChild(pre); snip.appendChild(explain);
+          resultsInner.appendChild(snip);
+        });
+        countEl.textContent = init.length + ' ready';
+      }
+    });
+
+    const toggleBtn = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const body = document.body;
+
+    toggleBtn.addEventListener("click", () => {
+      body.classList.toggle("light-mode");
+
+      if (body.classList.contains("light-mode")) {
+        themeIcon.textContent = "☀️";
+      } else {
+        themeIcon.textContent = "🌙";
+      }
+    });
+
+  </script>
+</body>
+
+</html>
